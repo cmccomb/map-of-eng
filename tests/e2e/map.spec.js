@@ -367,6 +367,27 @@ test("Math faculty without a Scholar account keep a visible coverage note", asyn
   await expect(note).toBeHidden();
 });
 
+test("faculty search ignores periods on initials and preserves separate roster entries", async ({ page }) => {
+  const artifact = makeArtifact();
+  artifact.catalogs.faculty[0].display_name = "William W Cohen";
+  artifact.catalogs.faculty[1].display_name = "William W. Cohen";
+  await openMap(page, artifact);
+  const search = page.locator("#author-search");
+  const options = page.locator("#author-suggestions button");
+  for (const spelling of ["William W Cohen", "William W. Cohen"]) {
+    await search.fill(spelling);
+    await expect(options).toHaveCount(2);
+    expect(await options.evaluateAll((buttons) =>
+      buttons.map((button) => button.dataset.itemId).sort()
+    )).toEqual(["f-alice", "f-bob"]);
+  }
+  await page.locator('#author-suggestions button[data-item-id="f-bob"]').click();
+  await expect(page.locator("#selected-authors button")).toHaveAttribute("data-item-id", "f-bob");
+  await search.fill("William W. Cohen");
+  await expect(options).toHaveCount(1);
+  await expect(options).toHaveAttribute("data-item-id", "f-alice");
+});
+
 test("faculty search shows the supported primary and retains secondary department filters", async ({ page }) => {
   const artifact = makeSchoolArtifact();
   artifact.catalogs.faculty[0].memberships = [

@@ -1989,6 +1989,7 @@ function createMultiSelect({
   itemId,
   itemLabel,
   itemDetail = () => "",
+  normalizeSearch = normalizedText,
   itemCount,
   itemAvailable = () => true,
   selectedLabel = itemLabel,
@@ -2025,7 +2026,7 @@ function createMultiSelect({
 
   function renderSuggestions() {
     window.clearTimeout(blurTimer);
-    const query = normalizedText(input.value);
+    const query = normalizeSearch(input.value);
     if (!query && !showAllOnEmpty) {
       hideSuggestions();
       return;
@@ -2035,12 +2036,12 @@ function createMultiSelect({
         (item) =>
           !activeIds.has(itemId(item)) &&
           itemAvailable(item) &&
-          normalizedText(itemLabel(item)).includes(query),
+          normalizeSearch(itemLabel(item)).includes(query),
       )
       .sort((left, right) => {
         if (!query) return 0;
-        const leftLabel = normalizedText(itemLabel(left));
-        const rightLabel = normalizedText(itemLabel(right));
+        const leftLabel = normalizeSearch(itemLabel(left));
+        const rightLabel = normalizeSearch(itemLabel(right));
         const leftScore = leftLabel.startsWith(query) ? 0 : 1;
         const rightScore = rightLabel.startsWith(query) ? 0 : 1;
         return leftScore - rightScore || leftLabel.localeCompare(rightLabel);
@@ -2281,6 +2282,8 @@ const authorFilter = createMultiSelect({
   activeIds: state.activeFaculty,
   itemId: (person) => person.person_id,
   itemLabel: (person) => person.display_name,
+  normalizeSearch: (value) =>
+    normalizedText(value).replace(/(^|\s)(\p{L})\.(?=\s|$)/gu, "$1$2"),
   itemDetail: facultyPrimaryDetail,
   onSelectionChange: updateFacultyCoverageNote,
   mappedWorkCounts: true,
