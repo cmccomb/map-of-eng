@@ -7,3 +7,18 @@ updates:
       timezone: America/New_York
       time: "06:31"
     open-pull-requests-limit: 3
+    groups:
+      workflow-updates:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: America/New_York
+      time: "06:25"
+    open-pull-requests-limit: 3
+    groups:
+      browser-test-dependencies:
+        patterns: ["@axe-core/playwright", "@playwright/test"]
+        update-types: ["minor", "patch"]
