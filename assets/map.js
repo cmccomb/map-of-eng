@@ -356,7 +356,13 @@ function publicationTypeLabel(point) {
     edited_book: "Edited book",
     panel_transcript: "Panel transcript",
     conference_presentation: "Conference presentation",
+    conference_paper: "Conference paper",
+    journal_article: "Journal article",
+    book_chapter: "Book chapter",
+    preprint: "Preprint",
     doctoral_dissertation: "Doctoral dissertation",
+    masters_thesis: "Master’s thesis",
+    conference_proceedings: "Conference proceedings",
   }[point.publication_type] || "Publication";
 }
 
@@ -1617,12 +1623,12 @@ function csvCell(value) {
 
 function exportResultsCsv() {
   if (!state.matchedPoints.length) return;
-  const hasReviewedContext = state.matchedPoints.some(
+  const hasPublicationTypes = state.matchedPoints.some(
     (point) => point.publication_type !== "publication",
   );
   const headings = [
     "Title",
-    ...(hasReviewedContext ? ["Publication type", "Contributors"] : ["Authors"]),
+    ...(hasPublicationTypes ? ["Publication type", "Contributors"] : ["Authors"]),
     "Year",
     "Venue",
     "Citations",
@@ -1633,7 +1639,7 @@ function exportResultsCsv() {
   ];
   const rows = state.matchedPoints.map((point) => [
     point.title,
-    ...(hasReviewedContext
+    ...(hasPublicationTypes
       ? [publicationTypeLabel(point), point.display_contributors || point.authors]
       : [point.authors]),
     point.year || "",
