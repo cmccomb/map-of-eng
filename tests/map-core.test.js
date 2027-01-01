@@ -190,6 +190,24 @@ test("artifact parser preserves reviewed publication context and sanitizes evide
   assert.equal(withDissertation.points[0].publication_type, "doctoral_dissertation");
 });
 
+test("artifact parser retains mapped points with the producer's authored publication types", () => {
+  for (const publicationType of [
+    "conference_paper",
+    "journal_article",
+    "book_chapter",
+    "preprint",
+    "doctoral_dissertation",
+    "masters_thesis",
+    "conference_proceedings",
+  ]) {
+    const source = makeArtifact();
+    source.points[0].publication_type = publicationType;
+    const parsed = core.parseArtifact(source);
+    assert.equal(parsed.omitted_point_count, 0, publicationType);
+    assert.equal(parsed.points[0].publication_type, publicationType);
+  }
+});
+
 test("artifact parser preserves the school hierarchy and validates school IDs", () => {
   const parsed = core.parseArtifact(makeSchoolArtifact());
   assert.deepEqual(parsed.catalogs.schools.map((school) => school.school_id), ["engineering", "scs"]);

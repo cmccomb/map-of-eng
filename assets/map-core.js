@@ -492,7 +492,13 @@
       "edited_book",
       "panel_transcript",
       "conference_presentation",
+      "conference_paper",
+      "journal_article",
+      "book_chapter",
+      "preprint",
       "doctoral_dissertation",
+      "masters_thesis",
+      "conference_proceedings",
     ].includes(publicationType)) {
       throw new ArtifactError(`points[${index}].publication_type is invalid`);
     }
